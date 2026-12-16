@@ -51,7 +51,8 @@ function normalizeRoItem(raw) {
     title: String(r.title || ''),
     length: String(r.length || ''),
     performers: String(r.performers || ''),
-    lines: String(r.lines || '')
+    lines: String(r.lines || ''),
+    ...(typeof khNormItem === 'function' ? khNormItem(r) : {})     // khoral.js: from a MiKhoral program (kh, khs, credits, gone)
   };
 }
 
@@ -139,7 +140,7 @@ function renderRunningOrder() {
   if (!el) return;
   if (!isRO()) { if (el.innerHTML) { el.innerHTML = ''; roSig = ''; } return; }
   const editing = mode === 'edit';
-  const sig = JSON.stringify([mode, roItems().map(it => [it.id, it.type, editing ? '' : [it.title, it.length, it.performers, it.lines]])]);
+  const sig = JSON.stringify([mode, !!show.mikhoral, roItems().map(it => [it.id, it.type, it.credits || '', !!it.gone, editing ? '' : [it.title, it.length, it.performers, it.lines]])]);
   if (sig !== roSig || !el.childElementCount) { roSig = sig; roBuild(el, editing); }
   roRefresh();
 }
@@ -150,6 +151,7 @@ function roBuild(el, editing) {
   el.innerHTML = `
     <div class="ro-head">
       <div class="ro-head-t"><div class="ro-title">Running Order</div><div class="ro-total" id="roTotal"></div></div>
+      ${typeof khRoHeadHtml === 'function' ? khRoHeadHtml(editing) : ''}
       ${editing ? '<button class="mi-btn" data-ro="add" title="Add an item at the end">+ Add Item</button>' : ''}
       <label class="text-check ro-cues-chk" title="Print with each item’s cues (for the crew), or without (for performers)"><input type="checkbox" id="roPrintCues"${roPrintCues ? ' checked' : ''}> With cues</label>
       <button class="mi-btn" data-ro="print" title="Print the running order">Print</button>
@@ -171,6 +173,7 @@ function roBuild(el, editing) {
               <button class="dp-btn dp-del" data-ro="del" title="Delete item">✕</button>
             </span>
           </div>
+          ${typeof khItemExtra === 'function' ? khItemExtra(it) : ''}
           <input class="mi-input ro-perf" data-f="performers" value="${esc(it.performers)}" placeholder="Performers / group" spellcheck="true">
           <textarea class="mi-input ro-lines" data-f="lines" rows="1" placeholder="Cue lines / lyrics (optional, one per line): a GO can be put on a line" spellcheck="true">${esc(it.lines)}</textarea>` : `
           <div class="ro-show-head">
@@ -178,6 +181,7 @@ function roBuild(el, editing) {
             <span class="ro-chip">${esc(roTypeLabel(it.type))}</span>
             ${it.length ? `<span class="ro-show-len">${esc(it.length)}</span>` : ''}
           </div>
+          ${typeof khItemExtra === 'function' ? khItemExtra(it) : ''}
           ${it.performers ? `<div class="ro-show-perf">${esc(it.performers)}</div>` : ''}
           ${roLines(it).length ? `<div class="ro-show-lines">${roLines(it).map(l => `<div data-line="${esc(l)}">${esc(l)}</div>`).join('')}</div>` : ''}`}
           <div class="ro-gos" data-gos="${it.id}"></div>
@@ -467,6 +471,7 @@ function roDocHtml(withCues) {
   .title { font-size: 12pt; font-weight: 700; }
   .type { display: inline-block; font-size: 7.5pt; text-transform: uppercase; letter-spacing: 0.8px; color: #666; border: 1px solid #bbb; border-radius: 3px; padding: 0 4px; margin-left: 6px; vertical-align: 2px; }
   .perf { color: #444; margin-top: 1px; }
+  .cred { color: #333; font-style: italic; margin-top: 1px; }
   .lines { color: #555; font-size: 9pt; margin-top: 3px; white-space: pre-wrap; }
   td.len, td.start { width: 62px; white-space: nowrap; font-variant-numeric: tabular-nums; }
   td.start { color: #666; }
@@ -485,7 +490,7 @@ function roDocHtml(withCues) {
   <thead><tr><th style="text-align:right">#</th><th>Item</th><th>Length</th><th>Starts</th>${withCues ? '<th>Cues</th>' : ''}</tr></thead>
   <tbody>${items.map((it, i) => `<tr class="${it.type}">
     <td class="n">${i + 1}</td>
-    <td><span class="title">${esc(it.title || 'Untitled')}</span><span class="type">${esc(roTypeLabel(it.type))}</span>
+    <td><span class="title">${esc(it.title || 'Untitled')}</span><span class="type">${esc(roTypeLabel(it.type))}</span>${it.credits ? `<div class="cred">${esc(it.credits)}</div>` : ''}
       ${it.performers ? `<div class="perf">${esc(it.performers)}</div>` : ''}
       ${roLines(it).length ? `<div class="lines">${esc(roLines(it).join('\n'))}</div>` : ''}</td>
     <td class="len">${esc(it.length || '')}</td>

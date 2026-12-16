@@ -25,6 +25,8 @@
  *   window.micallbook.openManual()               -> the User Manual in its own window
  *   window.micallbook.quit()                     -> quit without asking
  *   window.micallbook.onCloseRequest(cb)         -> window close button / Alt+F4
+ *   window.micallbook.mikhoral.pick(showPath)    -> { canceled } | { path, rel }  (a .mikhoral library, read only)
+ *   window.micallbook.mikhoral.read(showPath, { path, rel }) -> { ok, library, programs } | { ok:false, message }
  *   window.micallbook.mikast.pick(showPath)      -> { canceled } | { path, rel }  (a .mikast production)
  *   window.micallbook.mikast.watch(showPath, {path, rel}) / unwatch()
  *   window.micallbook.mikast.onData(cb)          -> the production's calls and sign-ins, when they change (mikast-link-main.js)
@@ -69,6 +71,11 @@ contextBridge.exposeInMainWorld('micallbook', {
     print:   (html, opts) => ipcRenderer.invoke('report:print', String(html || ''), { landscape: !!(opts && opts.landscape) }),
     open:    (p)    => ipcRenderer.invoke('report:open', String(p || '')),
     reveal:  (p)    => ipcRenderer.invoke('report:reveal', String(p || ''))
+  },
+  mikhoral: {                                                          // 2026-12-16: a concert program (khoral.js)
+    pick: (showPath)      => ipcRenderer.invoke('mikhoral:pick', String(showPath || '')),
+    rel:  (showPath, abs) => ipcRenderer.invoke('mikhoral:rel', String(showPath || ''), String(abs || '')),
+    read: (showPath, ref) => ipcRenderer.invoke('mikhoral:read', String(showPath || ''), ref && typeof ref === 'object' ? { path: String(ref.path || ''), rel: String(ref.rel || '') } : null)
   },
   mikast: {
     pick:    (showPath)      => ipcRenderer.invoke('mikast:pick', showPath || null),

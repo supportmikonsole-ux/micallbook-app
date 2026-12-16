@@ -823,3 +823,22 @@ body.show-mode .show-only { display: inline-flex !important; }
 .script-view, .tm-scroll, .pk-list, .lk-clients {
   padding-bottom: 12px;
 }
+
+/* ── MiKhoral: running order from a program (khoral.js, 2026-12-16) ── */
+.modal.kh-modal { width: 620px; max-width: 94vw; }
+.kh-field { display: grid; grid-template-columns: 90px 1fr; gap: 10px; align-items: center; margin-top: 10px; }
+.kh-list { max-height: 46vh; overflow-y: auto; border: 1px solid #4a4436; border-radius: 8px; padding: 6px 10px; margin: 10px 0; display: flex; flex-direction: column; gap: 2px; }
+.kh-row { display: grid; grid-template-columns: 26px 1fr auto 52px; gap: 8px; align-items: baseline; padding: 3px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+.kh-n { font-family: var(--mi-font-mono); font-size: 12px; color: var(--mi-text-muted); text-align: right; }
+.kh-t { font-family: var(--mi-font-read); font-size: 14px; font-weight: 600; color: var(--mi-text); }
+.kh-k { font-family: var(--mi-font-ui); font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--mi-text-dim); }
+.kh-m { font-family: var(--mi-font-mono); font-size: 12px; color: var(--mi-text-dim); text-align: right; }
+.kh-ch { font-family: var(--mi-font-read); font-size: 14px; color: var(--mi-text); padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+.kh-ch .kh-m { text-align: left; }
+.kh-ch.add { color: var(--mi-ok, #6fcf73); }
+.kh-ch.gone { color: var(--mi-warn); }
+.kh-ch.note { color: var(--mi-text-dim); }
+.kh-warn { font-family: var(--mi-font-read); font-size: 14px; color: var(--mi-warn); margin: 4px 0 8px; line-height: 1.35; }
+.kh-chip { font-family: var(--mi-font-read); font-size: 13px; color: var(--mi-text-dim); border: 1px solid #5a5346; border-radius: 12px; padding: 2px 10px; white-space: nowrap; }
+.ro-credits { font-family: var(--mi-font-read); font-size: 13px; font-style: italic; color: var(--mi-text-dim); margin: 2px 0 4px; }
+.ro-gone { font-family: var(--mi-font-read); font-size: 13px; color: var(--mi-warn); margin: 2px 0 4px; }

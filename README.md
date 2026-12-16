@@ -259,6 +259,23 @@ instead of pages:
 - **Print / Save PDF** (`reports\Running Order.pdf`): #, item, kind, performers, cue lines, length, start time.
   **With cues** adds each item's cues for the crew; without it the file is `Running Order - Performers.pdf`.
 
+### From a MiKhoral program (2026-12-16, MiKhoral Phase 3b)
+
+**From a MiKhoral Program…** (the empty screen) or **From MiKhoral…** (the running order's header, Edit mode) picks a
+`.mikhoral` library and a concert program (`khoral.js`; `mikhoral-read-main.js` reads it, read only, and is
+**shared with MiStage: keep the copies identical**).
+- Each program item becomes an item: title → Song (with a credits line: composer, arr. arranger), Welcome / Speech →
+  Speech, Intermission, Transition, Riser move, Awards / Other → Other; length, and performers = choirs + soloists +
+  accompanist. A show with a script asks first. Items already typed stay; one with the same title is matched to the
+  program item (MiKhoral's values win), and Cancel on the preview puts the running order back.
+- `show.mikhoral = { path, rel, libraryId, programId, programName, syncedAt }`; items keep `kh`, `khs` (the values
+  last read) and `credits`. `rel` is set again when Save moves the show.
+- **Re-sync…** previews, then applies: new items after the item before them in the program; a title, kind, length or
+  performers changed here is kept (and said so); credits always follow MiKhoral; an item taken out is flagged ⚑ while
+  it has GO points or cue lines, else removed; GO points always stay; the program's items take its order in their own
+  places. One undo step. Opening the show says when the program changed. **Unlink** keeps the items.
+- Print / PDF show the credits under the title.
+
 ## Cue sheets (Utilities, Edit mode)
 
 **Utilities › Cue Sheets** (Edit mode) lists the cues in calling order: **All departments** (every GO point with all its

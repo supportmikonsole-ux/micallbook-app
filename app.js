@@ -51,7 +51,8 @@ function newShow() {
     timing: { acts: 2 },    // show clock: acts per session (timing.js)
     reportFields: null,     // report template (reports.js); null = suggested fields on first use
     reports: [],            // one record per rehearsal / performance session (timing.js)
-    mikast: null            // the linked MiKast production (mikast-link.js)
+    mikast: null,           // the linked MiKast production (mikast-link.js)
+    mikhoral: null          // the MiKhoral program the running order follows (khoral.js)
   };
 }
 
@@ -101,7 +102,8 @@ function normalizeShow(s, path) {
     timing: normalizeTiming(s.timing),
     reportFields: normalizeReportFields(s.reportFields),
     reports: Array.isArray(s.reports) ? s.reports.map(normalizeReport).filter(Boolean) : [],
-    mikast: normalizeMikastRef(s.mikast)
+    mikast: normalizeMikastRef(s.mikast),
+    mikhoral: normalizeKhoralRef(s.mikhoral)
   };
 }
 
@@ -629,6 +631,8 @@ async function saveShow(saveAs) {
   show.name = stripExt(baseName(showPath));
   dirty = false;
   timingAfterSave();      // the file has the session times now (timing.js)
+  // A MiKhoral link made before the first Save (or before Save As) gets its relative path now
+  if (moved && await khAfterSave()) { try { await bridge.saveShow(serializeShow(), showPath); } catch (_) {} }   // khoral.js
   if (moved && show.mikast) mikastStart();   // the MiKast file's path relative to the new show folder
   renderAll();
   if (r.missing && r.missing.length) {
@@ -698,6 +702,7 @@ async function loadOpenedShow(r) {
   }
   await timingAfterOpen();   // session times logged here but never saved? (timing.js)
   mikastStart();             // read the linked MiKast production (mikast-link.js)
+  khCheckOnOpen();           // has the MiKhoral program changed? (khoral.js)
 }
 
 async function exitCmd() {
@@ -908,6 +913,7 @@ window.addEventListener('keydown', e => {
   if (cueSheetsDialogIsOpen()) { cueSheetsDialogKey(e); return; }
   if (notesQrDialogIsOpen()) { notesQrDialogKey(e); return; }
   if (mikastDialogIsOpen()) { mikastDialogKey(e); return; }
+  if (khDialogIsOpen()) { khDialogKey(e); return; }
   const ctrl = e.ctrlKey || e.metaKey;
   if (textEditorOpen) {
     if (e.key === 'Escape') { e.preventDefault(); cancelTextEditor(); }
@@ -944,6 +950,7 @@ bridge.onCloseRequest(() => {
   if (cueSheetsDialogIsOpen()) closeCueSheets();
   if (notesQrDialogIsOpen()) closeNotesQr();
   if (mikastDialogIsOpen()) closeMikastDialog();
+  if (khDialogIsOpen()) khCloseDialog();
   if (textEditorOpen) { cancelTextEditor(); return; }
   exitCmd();
 });

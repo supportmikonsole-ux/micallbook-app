@@ -156,6 +156,7 @@
               <button class="mi-btn edit-only" id="btnEmptyImport">Import PDF…</button>
               <button class="mi-btn edit-only" id="btnEmptyPaste">Paste Text…</button>
               <button class="mi-btn edit-only" id="btnEmptyRO" title="A concert or choir program: songs, speeches, transitions, riser moves">Running Order…</button>
+              <button class="mi-btn edit-only" id="btnEmptyKhoral" title="The running order from a MiKhoral concert program: items, lengths, performers and credits">From a MiKhoral Program…</button>
               <button class="mi-btn edit-only hidden" id="btnLocatePdf">Locate PDF…</button>
             </div>
           </div>
@@ -317,6 +318,11 @@
   <div class="modal nt-modal" id="ntBody"></div>
 </div>
 
+<!-- MiKhoral: running order from a program / re-sync (khoral.js) -->
+<div class="modal-overlay" id="khOverlay">
+  <div class="modal kh-modal" id="khBody"></div>
+</div>
+
 <!-- MiKast Link (mikast-link.js) -->
 <div class="modal-overlay" id="mkOverlay">
   <div class="modal mk-modal" id="mkBody"></div>
@@ -362,6 +368,7 @@
 <script src="cuesheets.js"></script>
 <script src="runorder.js"></script>
 <script src="mikast-link.js"></script>
+<script src="khoral.js"></script>
 <script src="app.js"></script>
 <script src="mi-menubar.js"></script>
 </body>

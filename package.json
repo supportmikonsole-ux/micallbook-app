@@ -45,6 +45,8 @@
       "runorder.js",
       "mikast-link.js",
       "mikast-link-main.js",
+    "khoral.js",
+    "mikhoral-read-main.js",
       "link-main.js",
       "popout.html",
       "popout.js",

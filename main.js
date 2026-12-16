@@ -613,6 +613,10 @@ const mikastLink = require('./mikast-link-main')({
   rememberedDir, rememberDir
 });
 
+// ── MiKhoral: a running order from a concert program (khoral.js) ──────────
+// Reads the library (never writes it). mikhoral-read-main.js is shared with MiStage.
+require('./mikhoral-read-main')({ ipcMain, dialog, getMainWindow: () => mainWindow, rememberedDir, rememberDir });
+
 function releaseWindows() {
   BrowserWindow.getAllWindows().forEach(w => {
     if (!w.isDestroyed()) { try { w.setClosable(true); } catch (_) {} }

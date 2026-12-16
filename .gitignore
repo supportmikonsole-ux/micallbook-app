@@ -28,3 +28,6 @@ desktop.ini
 script/
 reports/
 *.pdf
+
+# Claude's copies of files from before a change (Claude outputs/Before …/)
+Claude outputs/
