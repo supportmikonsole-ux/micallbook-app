@@ -17,13 +17,14 @@
  *
  * A program: { id, name, status, dates:[{ d, t }], venue,
  *              items:[{ id, kind, title, credits, choirs:[name], soloists, accomp, length:'m:ss', notes }] }
+ *              (soloists: MiKhoral's Featured performers, one a line, "Name, part" or a name alone)
  * kind: title | speech | intermission | awards | transition | risers | other
  */
 const fs = require('fs');
 const path = require('path');
 
 const MAX_BYTES = 60 * 1024 * 1024;
-const NEWEST = 3;                       // the newest .mikhoral version this reader knows
+const NEWEST = 7;                       // the newest .mikhoral version this reader knows (4: 3c printed programs; 5: Phase 4 festivals; 6: 4b PML list; 7: Phase 5 orders; nothing here changes)
 
 module.exports = function setupMikhoralRead({ ipcMain, dialog, getMainWindow, rememberedDir, rememberDir }) {
   function readJson(p) {
@@ -36,13 +37,28 @@ module.exports = function setupMikhoralRead({ ipcMain, dialog, getMainWindow, re
   const s = v => (v == null ? '' : Array.isArray(v) ? v.map(x => String(x)).join(', ') : String(v)).trim();
 
   // The library's programs, with each title's name, credits and length filled in
+  // A person's name as "First Last" for printed programs (Mike, 2026-12-16), however the
+  // library lists it: "Rutter, John" -> "John Rutter"; "Vaughan Williams, Ralph" -> "Ralph
+  // Vaughan Williams"; "King, Martin Luther, Jr." -> "Martin Luther King Jr.". Several people
+  // (" & ", " and ", "/", ";") are each turned. Two full names with a comma between them
+  // ("John Rutter, Bob Chilcott") are left as they are.
+  const NAME_SUFFIX_RX = /^(jr\.?|sr\.?|ii|iii|iv|v)$/i;
+  function firstLast(s) {
+    return String(s == null ? '' : s).split(/(\s*(?:&|\/|;|\band\b)\s*)/).map((part, i) => {
+      if (i % 2) return part;
+      const bits = part.split(',').map(x => x.trim()).filter(Boolean);
+      if (bits.length === 2 && !NAME_SUFFIX_RX.test(bits[1]) && !(/\s/.test(bits[0]) && /\s/.test(bits[1]))) return bits[1] + ' ' + bits[0];
+      if (bits.length === 3 && NAME_SUFFIX_RX.test(bits[2])) return `${bits[1]} ${bits[0]} ${bits[2]}`;
+      return part;
+    }).join('');
+  }
   function summary(doc) {
     const fields = Array.isArray(doc.fields) ? doc.fields : [];
     const byRole = role => fields.find(f => f && f.role === role);
     const titles = new Map((Array.isArray(doc.titles) ? doc.titles : []).filter(t => t && t.id).map(t => [t.id, t]));
     const val = (t, role) => { const f = byRole(role); return f && t && t.v ? s(t.v[f.id]) : ''; };
     const credits = t => {
-      const c = val(t, 'composer'), a = val(t, 'arranger');
+      const c = firstLast(val(t, 'composer')), a = firstLast(val(t, 'arranger'));      // names First Last, as MiKhoral prints them
       return [c, a ? 'arr. ' + a : ''].filter(Boolean).join(', ');
     };
     return (Array.isArray(doc.programs) ? doc.programs : []).filter(p => p && p.id).map(p => {

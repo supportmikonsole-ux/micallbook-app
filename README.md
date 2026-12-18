@@ -266,7 +266,8 @@ instead of pages:
 **shared with MiStage: keep the copies identical**).
 - Each program item becomes an item: title → Song (with a credits line: composer, arr. arranger), Welcome / Speech →
   Speech, Intermission, Transition, Riser move, Awards / Other → Other; length, and performers = choirs + soloists +
-  accompanist. A show with a script asks first. Items already typed stay; one with the same title is matched to the
+  accompanist (MiKhoral's Featured performers: "Featured: Ava Adams; Sam Lee, violin", or "Soloist: …" when only names).
+  A show with a script asks first. Reads MiKhoral files up to version 4. Items already typed stay; one with the same title is matched to the
   program item (MiKhoral's values win), and Cancel on the preview puts the running order back.
 - `show.mikhoral = { path, rel, libraryId, programId, programName, syncedAt }`; items keep `kh`, `khs` (the values
   last read) and `credits`. `rel` is set again when Save moves the show.

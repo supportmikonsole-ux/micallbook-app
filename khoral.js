@@ -8,7 +8,8 @@
      program item becomes a running-order item: a title → Song (with its
      credits line), Welcome / Speech → Speech, Intermission → Intermission,
      Transition → Transition, Riser move → Riser move, Awards / Other →
-     Other; with its length and performers (choirs + soloists + accompanist).
+     Other; with its length and performers (choirs + featured performers +
+     accompanist).
      A show with a script asks before the script is replaced; an existing
      running order keeps its items, and those with the same title as a
      program item are matched to it.
@@ -64,7 +65,10 @@ function khNormItem(r) {
 // ── A program item as running-order values ────────────────────────────
 const KH_TYPE = { title: 'song', speech: 'speech', intermission: 'intermission', transition: 'transition', risers: 'risers', awards: 'other', other: 'other' };
 function khValues(pi) {
-  const perf = [pi.choirs.join(' + '), pi.soloists ? (/[,&]| and /.test(pi.soloists) ? 'Soloists: ' : 'Soloist: ') + pi.soloists : '', pi.accomp ? 'Accomp.: ' + pi.accomp : ''].filter(Boolean).join(' · ');
+  // Featured performers (MiKhoral 3c): one a line; "Name, part" names a part, a name alone is a soloist
+  const feat = String(pi.soloists || '').split(/[\n;]+/).map(x => x.trim()).filter(Boolean);
+  const featText = !feat.length ? '' : (feat.some(x => x.includes(',')) ? 'Featured: ' + feat.join('; ') : (feat.length > 1 ? 'Soloists: ' : 'Soloist: ') + feat.join(', '));
+  const perf = [pi.choirs.join(' + '), featText, pi.accomp ? 'Accomp.: ' + pi.accomp : ''].filter(Boolean).join(' · ');
   return { type: KH_TYPE[pi.kind] || 'other', title: pi.title, length: pi.length, performers: perf, credits: pi.credits || '' };
 }
 const KH_FIELDS = ['title', 'type', 'length', 'performers'];
