@@ -625,7 +625,7 @@ function releaseWindows() {
 
 // ── User Manual window (Utilities › User Manual / F1) ──────────────────────
 // One window, reused if already open. Exit closes it with everything else.
-const MANUAL_FILE = 'MiKallbook_Manual_v2.html';
+const MANUAL_FILE = 'MiKallbook_Manual_v3.html';
 let manualWindow = null;
 ipcMain.handle('app:version', () => app.getVersion());   // About (row 8)
 
